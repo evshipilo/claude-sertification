@@ -5,6 +5,27 @@ import { cn } from "@/lib/utils";
 import { User, Bot, Loader2 } from "lucide-react";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 
+function getToolLabel(toolName: string, args: Record<string, unknown>): string {
+  const file =
+    typeof args?.path === "string" ? args.path.split("/").pop() : null;
+
+  const action = (() => {
+    if (toolName === "str_replace_editor") {
+      if (args.command === "create") return "Creating";
+      if (args.command === "view") return "Reading";
+      if (args.command === "str_replace" || args.command === "insert")
+        return "Editing";
+    }
+    if (toolName === "file_manager") {
+      if (args.command === "rename") return "Renaming";
+      if (args.command === "delete") return "Deleting";
+    }
+    return "Working on";
+  })();
+
+  return file ? `${action} ${file}` : action;
+}
+
 interface MessageListProps {
   messages: Message[];
   isLoading?: boolean;
@@ -17,8 +38,8 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
         <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-50 mb-4 shadow-sm">
           <Bot className="h-7 w-7 text-blue-600" />
         </div>
-        <p className="text-neutral-900 font-semibold text-lg mb-2">Start a conversation to generate React components</p>
-        <p className="text-neutral-500 text-sm max-w-sm">I can help you create buttons, forms, cards, and more</p>
+        <p className="text-red-600 font-semibold text-lg mb-2">Start a conversation to generate React components</p>
+        <p className="text-red-400 text-sm max-w-sm">I can help you create buttons, forms, cards, and more</p>
       </div>
     );
   }
@@ -77,16 +98,16 @@ export function MessageList({ messages, isLoading }: MessageListProps) {
                           case "tool-invocation":
                             const tool = part.toolInvocation;
                             return (
-                              <div key={partIndex} className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 bg-neutral-50 rounded-lg text-xs font-mono border border-neutral-200">
+                              <div key={partIndex} className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 bg-neutral-50 rounded-lg text-xs border border-neutral-200">
                                 {tool.state === "result" && tool.result ? (
                                   <>
                                     <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                                    <span className="text-neutral-700">{tool.toolName}</span>
+                                    <span className="text-neutral-700">{getToolLabel(tool.toolName, tool.args)}</span>
                                   </>
                                 ) : (
                                   <>
                                     <Loader2 className="w-3 h-3 animate-spin text-blue-600" />
-                                    <span className="text-neutral-700">{tool.toolName}</span>
+                                    <span className="text-neutral-700">{getToolLabel(tool.toolName, tool.args)}</span>
                                   </>
                                 )}
                               </div>
